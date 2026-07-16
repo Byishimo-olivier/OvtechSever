@@ -28,7 +28,16 @@ function createTransporter() {
   assertEmailConfig();
 
   return nodemailer.createTransport({
-    service: "gmail",
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === "true" || String(process.env.SMTP_PORT || "587") === "465",
+    requireTLS: process.env.SMTP_SECURE !== "true",
+    connectionTimeout: Number(process.env.SMTP_CONNECTION_TIMEOUT || 10000),
+    greetingTimeout: Number(process.env.SMTP_GREETING_TIMEOUT || 10000),
+    socketTimeout: Number(process.env.SMTP_SOCKET_TIMEOUT || 10000),
+    tls: {
+      minVersion: "TLSv1.2",
+    },
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS.replace(/\s/g, ""),
